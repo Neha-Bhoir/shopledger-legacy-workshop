@@ -34,9 +34,21 @@ test('printed invoice matches checkout for mixed GST slabs and a capped coupon',
 
   assert.deepEqual([figures.total, figures.tax, figures.discount], [order.total, order.tax, order.discount]);
   assert.deepEqual([figures.cgst, figures.sgst], [78.63, 78.62]);
-  assert.match(html, /<td class="r">5%<\/td><td class="r">₹46\.25<\/td>/);
+  assert.match(html, /<th class="r">Line Gross<\/th><th class="r">Taxable Amount<\/th>/);
+  assert.match(html, /<strong>Rice<\/strong>[^]*?<td class="r">5%<\/td><td class="r">₹46\.25<\/td><td class="r"><strong>₹1000\.00<\/strong><\/td><td class="r">₹925\.00<\/td>/);
   assert.match(html, /<td class="r">12%<\/td><td class="r">₹111\.00<\/td>/);
   assert.match(html, /Invoice Total<\/td><td class="r">₹2007\.25<\/td>/);
+  assert.doesNotMatch(html, /Accountant Reconciliation Notice/);
+});
+
+test('printed invoice taxable amount equals gross without a coupon', function () {
+  var order = billedOrder(mixedSlabItems(), '');
+  var figures = invoice.computeInvoiceFigures(order);
+  var html = invoice.render(order);
+
+  assert.deepEqual([figures.subtotal, figures.discount, figures.tax, figures.total], [order.subtotal, order.discount, order.tax, order.total]);
+  assert.match(html, /<td class="r">5%<\/td><td class="r">₹50\.00<\/td><td class="r"><strong>₹1000\.00<\/strong><\/td><td class="r">₹1000\.00<\/td>/);
+  assert.match(html, /Invoice Total<\/td><td class="r">₹2170\.00<\/td>/);
   assert.doesNotMatch(html, /Accountant Reconciliation Notice/);
 });
 
